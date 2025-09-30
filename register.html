@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0,maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>Rewards</title>
+<!-- Libs -->
+<script src="../../js/telegram-web-app.js"></script>
+<link href="../../ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com/" rel="preconnect"/>
+<link href="../../css2__b2740a4d.html" rel="stylesheet"/>
+<script src="../../npm/sweetalert2@11.html"></script>
+<script src="../../lottie-web@5.12.2/build/player/lottie.min.js"></script>
+<script>
+// Disable Right Click
+document.addEventListener("contextmenu", e => e.preventDefault());
+
+// Disable common shortcut keys
+document.onkeydown = function(e) {
+    // F12
+    if (e.keyCode === 123) return false;
+
+    // Ctrl+Shift+I, Ctrl+Shift+J, Ctrl+Shift+C
+    if (e.ctrlKey && e.shiftKey && 
+        (e.keyCode === 73 || e.keyCode === 74 || e.keyCode === 67)) return false;
+
+    // Ctrl+U (view source), Ctrl+S (save), Ctrl+P (print)
+    if (e.ctrlKey && (e.keyCode === 85 || e.keyCode === 83 || e.keyCode === 80)) return false;
+};
+
+// Block dragging content (images, text)
+document.addEventListener("dragstart", e => e.preventDefault());
+
+// Disable selection (text highlight)
+document.addEventListener("selectstart", e => e.preventDefault());
+
+// Detect DevTools open (based on window size trick)
+setInterval(function() {
+    if (window.outerWidth - window.innerWidth > 160 || 
+        window.outerHeight - window.innerHeight > 160) {
+        document.body.innerHTML = "<h2 style='color:red;text-align:center;margin-top:20%'>â ï¸ Developer Tools Detected! Please close it.</h2>";
+    }
+}, 500);
+
+// Extra: Disable console.log, console.clear etc.
+(function() {
+    var methods = ["log","warn","error","info","debug","clear"];
+    for (var i=0; i<methods.length; i++) {
+        console[methods[i]] = function(){ return false; }
+    }
+})();
+</script>
+<style>
+    :root{
+      --bg-color:#121212; --primary-color:#7c3aed; --primary-light:rgba(124,58,237,.12);
+      --text-color:#e0e0e0; --text-secondary:#a0a0a0
+    }
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{
+      font-family:'Ubuntu',sans-serif; background:var(--bg-color); color:var(--text-color);
+      display:flex; flex-direction:column; user-select:none; overflow-x:hidden; overflow-y:auto; min-height:100vh
+    }
+    body::before{
+      content:''; position:absolute; top:-50%; left:-50%; width:100%; height:100%;
+      background:radial-gradient(circle at center,rgba(124,58,237,.15) 0%,transparent 70%);
+      z-index:-1; animation:pulse 15s infinite alternate
+    }
+    @keyframes pulse{
+      0%{transform:translate(0,0)} 25%{transform:translate(5%,5%)} 50%{transform:translate(0,10%)}
+      75%{transform:translate(-5%,5%)} 100%{transform:translate(0,0)}
+    }
+    .app-content{padding:24px; width:100%; max-width:500px; margin:0 auto; display:flex; flex-direction:column; align-items:center}
+    .welcome-lottie{width:200px; height:200px; margin:0 auto 20px}
+    h1{font-size:24px; margin-bottom:10px; font-weight:600; text-align:center}
+    p{color:var(--text-secondary); margin-bottom:25px; font-size:15px; text-align:center}
+    .features{margin:25px 0; width:100%; max-width:400px}
+    .feature{display:flex; align-items:center; margin-bottom:15px}
+    .feature-icon{
+      width:36px; height:36px; border-radius:50%; background:var(--primary-light);
+      display:flex; align-items:center; justify-content:center; margin-right:12px; color:var(--primary-color); flex-shrink:0
+    }
+    .btn{
+      background:linear-gradient(135deg,var(--primary-color),#8b5cf6); color:#fff; border:none;
+      padding:14px 18px; border-radius:12px; font-size:15px; font-weight:600; cursor:pointer;
+      display:inline-flex; align-items:center; justify-content:center; gap:8px;
+      transition:.25s; box-shadow:0 4px 15px rgba(124,58,237,.35); position:relative; overflow:hidden
+    }
+    .btn:hover{transform:translateY(-1px); box-shadow:0 6px 20px rgba(124,58,237,.5)}
+    .btn:active{transform:translateY(0)}
+    .btn[disabled]{opacity:.6; cursor:not-allowed; transform:none; box-shadow:none}
+    .btn-verify{width:100%; max-width:400px; margin-top:10px}
+    .btn i{font-size:14px}
+
+    .join-grid{width:100%; max-width:400px; display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px}
+    .channel-btn{background:linear-gradient(135deg,#1e90ff,#00b7eb)}
+
+    .loading{display:none; margin:16px 0; text-align:center}
+    .spinner{width:40px; height:40px; border:4px solid var(--primary-light); border-top-color:var(--primary-color); border-radius:50%; animation:spin 1s linear infinite; margin:6px auto}
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    @media (max-width:480px){
+      .app-content{padding:16px}
+      h1{font-size:22px}
+      .welcome-lottie{width:200px; height:200px}
+      .join-grid{grid-template-columns:1fr; gap:8px}
+    }
+  </style>
+</head>
+<body>
+<div class="app-content">
+<div class="welcome-lottie" id="welcome-lottie"></div>
+<h1 id="welcome-title">Welcome!</h1>
+<p>Join our bot and earn scratch cards for referring users and completing simple tasks. Scratch to win real cash and withdraw anytime!</p>
+<div class="features">
+<div class="feature">
+<div class="feature-icon"><i class="fas fa-gift"></i></div>
+<div>
+<strong>Instant Rewards</strong>
+<div class="text-secondary">Get scratch cards for task</div>
+</div>
+</div>
+<div class="feature">
+<div class="feature-icon"><i class="fas fa-users"></i></div>
+<div>
+<strong>Referral Program</strong>
+<div class="text-secondary">Earn more by inviting friends</div>
+</div>
+</div>
+<div class="feature">
+<div class="feature-icon"><i class="fas fa-wallet"></i></div>
+<div>
+<strong>Instant Withdrawals</strong>
+<div class="text-secondary">Get your cash anytime</div>
+</div>
+</div>
+</div>
+<!-- Two must-join buttons -->
+<div class="join-grid">
+<button class="btn channel-btn" id="join-1">
+<i class="fa-brands fa-telegram"></i> <span class="tag">@DigibyteAirdropM</span>
+</button>
+<button class="btn channel-btn" id="join-2">
+<i class="fa-brands fa-telegram"></i> <span class="tag">@TonovaOfficial</span>
+</button>
+</div>
+<div class="loading" id="loading">
+<div class="spinner"></div>
+<p>Checking membership...</p>
+</div>
+<button class="btn btn-verify" id="continue-btn">
+<i class="fa-solid fa-circle-check"></i> Verify &amp; Continue
+</button>
+</div>
+<script>
+    // Telegram init
+    const tg = window.Telegram?.WebApp || {};
+    tg.backgroundColor = '#121212';
+    tg.headerColor = '#121212';
+    tg.expand?.();
+    tg.ready?.();
+
+    // Lottie
+    lottie.loadAnimation({
+      container: document.getElementById('welcome-lottie'),
+      renderer: 'svg', loop: true, autoplay: true, path: 'welcome.json'
+    });
+
+    // helpers
+    const inTg = ()=> !!(tg && tg.initDataUnsafe && tg.initDataUnsafe.user);
+
+    async function fetchWithTimeout(resource, options = {}) {
+      const { timeout = 15000 } = options;
+      const controller = new AbortController();
+      const id = setTimeout(() => controller.abort(), timeout);
+      try {
+        const response = await fetch(resource, { cache:'no-store', ...options, signal: controller.signal });
+        clearTimeout(id);
+        return response;
+      } catch (e) { clearTimeout(id); throw e; }
+    }
+
+    function setBusy(b){
+      document.getElementById('continue-btn').disabled = b;
+      document.getElementById('loading').style.display = b ? 'block' : 'none';
+    }
+
+    // open channels
+    document.getElementById('join-1')?.addEventListener('click', () => {
+      const link = 'https://t.me/DigibyteAirdropM';
+      if (tg?.openTelegramLink) tg.openTelegramLink(link); else window.open(link, '_blank');
+    });
+    document.getElementById('join-2')?.addEventListener('click', () => {
+      const link = 'https://t.me/TonovaOfficial';
+      if (tg?.openTelegramLink) tg.openTelegramLink(link); else window.open(link, '_blank');
+    });
+
+    // simple verify: uses WebApp UID only (api/check_join_simple.php)
+    async function verifyJoin() {
+      if (!inTg()) return { ok:false, joined:false };
+      const webappUid = tg.initDataUnsafe?.user?.id || 0;
+
+      const resp = await fetchWithTimeout('api/check_join_simple.php', {
+        method:'POST',
+        headers:{ 'Content-Type':'application/json' },
+        body: JSON.stringify({ user_id: webappUid }),
+        timeout: 10000
+      });
+      let data = {};
+      try { data = await resp.json(); } catch { data = { ok:false, joined:false }; }
+      return data;
+    }
+
+    async function registerUser() {
+      if (!inTg()) {
+        Swal.fire({
+          icon:'info', title:'Open in Telegram',
+          text:'Please open this WebApp from Telegram.',
+          confirmButtonColor:'var(--primary-color)', background:'var(--bg-color)', color:'var(--text-color)'
+        });
+        return;
+      }
+      setBusy(true);
+      try {
+        // 1) must-join check
+        const chk = await verifyJoin();
+        if (!chk.ok || !chk.joined) {
+          setBusy(false);
+          Swal.fire({
+            icon:'warning',
+            title:'Join Required',
+            html:'Please join <b>@DigibyteAirdropM</b> and <b>@TonovaOfficial</b>, then tap Verify & Continue.',
+            confirmButtonColor:'var(--primary-color)',
+            background:'var(--bg-color)', color:'var(--text-color)'
+          });
+          return;
+        }
+
+        // 2) proceed with registration
+        const u   = tg.initDataUnsafe.user || {};
+        const ref = tg.initDataUnsafe.start_param || 0;
+
+        const payload = { user_id: u.id || 0, name: u.first_name || 'User', ip: 'webapp', init_data: tg.initData || '', ref };
+        const res  = await fetchWithTimeout('api/register.php', {
+          method:'POST', headers:{ 'Content-Type':'application/json' },
+          body: JSON.stringify(payload), timeout: 12000
+        });
+
+        let data = {};
+        try { data = await res.json(); } catch { data = { ok:false, message:'Bad server response' }; }
+
+        if (data.ok) {
+          localStorage.setItem('onboarded','1');
+          location.href = 'index-2.html';
+        } else {
+          Swal.fire({
+            icon:'error', title:'Registration Failed',
+            text: data.message || 'An error occurred during registration',
+            confirmButtonColor:'var(--primary-color)',
+            background:'var(--bg-color)', color:'var(--text-color)'
+          });
+        }
+      } catch(e){
+        Swal.fire({
+          icon:'error', title:'Network Error',
+          text:'Failed to connect to server. Please try again.',
+          confirmButtonColor:'var(--primary-color)', background:'var(--bg-color)', color:'var(--text-color)'
+        });
+      } finally { setBusy(false); }
+    }
+
+    document.getElementById('continue-btn').addEventListener('click', registerUser);
+
+    // name on UI
+    const firstName = tg?.initDataUnsafe?.user?.first_name || 'User';
+    document.getElementById('welcome-title').textContent = `Welcome, ${firstName}!`;
+  </script>
+</body>
+</html>
